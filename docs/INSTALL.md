@@ -18,14 +18,15 @@ Use a Python environment that matches your cluster (we used Python 3.12 + CUDA b
 
 ```bash
 git clone https://github.com/jyan0311/TOLD.git /path/to/TOLD
-cp -r /path/to/TOLD/recipe/TOLD /path/to/TOLD/recipe/TOLD_IGD "$VERL_ROOT/recipe/"
+cp -r /path/to/TOLD/recipe/TOLD "$VERL_ROOT/recipe/"
 # or: ln -s /path/to/TOLD/recipe/TOLD "$VERL_ROOT/recipe/TOLD"
 ```
 
-After overlay, entrypoints are:
+After overlay, the entrypoint is:
 
-- `python -m recipe.TOLD.main`
-- `python -m recipe.TOLD_IGD.main`
+- `python -m recipe.TOLD.main`  (chat and reasoning)
+
+Optional: copy `recipe/TOLD_IGD` only if you need the deprecation shim for old import paths.
 
 ## 3. Environment variables
 
@@ -50,12 +51,12 @@ cp recipe/TOLD/llama32/secrets.env.example recipe/TOLD/llama32/secrets.env
 ## 4. Optional eval stacks
 
 - **Chat**: scripts under `recipe/TOLD/scripts/eval/` may clone FastChat / alpaca_eval / arena-hard into `third_party/evals`.
-- **Reasoning**: LightEval via your eval conda env; see `recipe/TOLD_IGD/eval/EVAL_LIGHTEVAL_N1.md`.
+- **Reasoning**: LightEval via your eval conda env; see `recipe/TOLD/reasoning/eval/EVAL_LIGHTEVAL_N1.md`.
 
 ## 5. Sanity check
 
 ```bash
 cd "$VERL_ROOT"
-python -c "import recipe.TOLD, recipe.TOLD_IGD; print('ok')"
-python -m py_compile recipe/TOLD/losses.py recipe/TOLD_IGD/losses.py
+python -c "from recipe.TOLD.losses import get_loss_fn; from recipe.TOLD.gad_losses import gad_distill_loss; print('ok')"
+python -m py_compile recipe/TOLD/losses.py recipe/TOLD/gad_losses.py recipe/TOLD/trainer.py
 ```

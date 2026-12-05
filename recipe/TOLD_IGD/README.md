@@ -1,24 +1,13 @@
-# `recipe/TOLD_IGD` — Reasoning distillation
+# Deprecated: `recipe/TOLD_IGD`
 
-verl recipe for OpenR1-Math style **TOLD**, **SeqKD**, **GAD**, and offline **DPO / SFT+DPO**, with LightEval helpers.
+Reasoning (OpenR1) training and eval now live under the unified package:
 
-**Start here (public docs):**
+- **Code / entrypoint:** `recipe/TOLD` (`python -m recipe.TOLD.main`)
+- **Scripts / docs:** `recipe/TOLD/reasoning/{train,eval,docs,data}/`
 
-- [../../docs/INSTALL.md](../../docs/INSTALL.md)
-- [../../docs/REASONING.md](../../docs/REASONING.md)
-- [../../README.md](../../README.md)
+Shared losses:
 
-## Layout
+- TOLD / SeqKD+BT → `recipe/TOLD/losses.py`
+- GAD → `recipe/TOLD/gad_losses.py`
 
-```text
-main.py, trainer.py, dataset.py, losses.py, losses_gad.py
-config/trainer.yaml
-train/   # launchers + Slurm
-eval/    # LightEval n=1 protocol
-docs/    # Qwen3.5 / Llama-3.2 suite notes
-data/gen_dpo_pairs.py
-```
-
-Entry: `python -m recipe.TOLD_IGD.main`.
-
-For **chat / UltraFeedback** AE–MT tables, use sibling package [`../TOLD`](../TOLD).
+See [docs/REASONING.md](../../docs/REASONING.md).

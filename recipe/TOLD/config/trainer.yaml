@@ -19,16 +19,29 @@ actor_rollout_ref:
 
 algorithm:
   adv_estimator: null
-  # TOLD Chat: L = L_SFT + L_BT
-  loss_type: told_sft_bt
+  # Prefer these for new scripts. Older chat scripts may only set loss_type.
+  training_mode: stn          # stn (TOLD) | rollout (GAD)
+  loss_mode: told             # told | seqkd | gad  (alias of loss_type)
+  loss_type: told_sft_bt      # told_sft_bt | igd_distill  (chat-style name)
+  # TOLD: L = λ_SFT * L_SFT + λ_BT * L_BT
   spin_beta: 5.0
+  dpo_beta: 5.0
   spin_loss_type: sigmoid
+  lambda_sft: 1.0
+  lambda_bt: 1.0
   delta_clip: 3.0
+  pearson_clip: 5.0
   disable_ref_sync: true
   ref_sync_freq: 0
-  dpo_beta: 5.0
-  dpo_loss_type: sigmoid
-  dpo_label_smoothing: 0.0
+  stn_neg_sampling_temp: 1.0
+  stn_neg_sampling_top_p: 0.9
+  stn_neg_sampling_top_k_cap: 256
+  # GAD knobs (training_mode=rollout, loss_mode=gad / loss_type=igd_distill)
+  igd_loss_form: alpha_div
+  igd_lambda_pearson: 0.3
+  igd_pearson_c: 0.3
+  igd_pearson_clip: 3.0
+  igd_alpha_min: 0.1
   use_kl_in_reward: false
   use_kl_loss: true
 

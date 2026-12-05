@@ -488,11 +488,11 @@ class RayTOLDTrainer:
         # Sleep replicas before initial weight sync (will be woken up by update_weights)
         self.checkpoint_manager.sleep_replicas()
 
-        # Inject TOLD loss (default: told_sft_bt = L_SFT + L_BT).
+        # Inject TOLD / GAD loss (chat: loss_type=told_sft_bt|igd_distill; reasoning: loss_mode=told|gad).
         algo_cfg = self.config.get("algorithm", {})
-        loss_name = algo_cfg.get("loss_type", "told_sft_bt")
-        from .losses import get_loss_fn
+        from .losses import get_loss_fn, resolve_loss_name
 
+        loss_name = resolve_loss_name(algo_cfg)
         loss_fn = partial(get_loss_fn(loss_name), config=self.config)
         print(f"[TOLD] Using loss: {loss_name}")
         self.actor_rollout_wg.set_loss_fn(loss_fn)
@@ -1255,7 +1255,9 @@ class RayTOLDTrainer:
         # FSDP→vLLM wake_up / weight sync is both unnecessary and unsafe
         # (we hit `cumem_allocator: CUDA Error: invalid argument` on wake_up
         # when the actor FSDP has already grabbed the GPU). Gate it.
-        self._stn_mode = self.config.get("algorithm", {}).get("loss_type", "told_sft_bt") == "told_sft_bt"
+        from .losses import resolve_stn_mode
+
+        self._stn_mode = resolve_stn_mode(self.config.get("algorithm", {}))
 
         if not self._stn_mode:
             # Sync FSDP actor weights to vLLM before first rollout
@@ -1346,9 +1348,11 @@ class RayTOLDTrainer:
                         # since in async mode `pop(batch_keys=[])` keeps
                         # batch.batch tensors intact for `_construct_real_sequences`.
                         _algo_cfg = self.config.get("algorithm", {})
-                        stn_mode = _algo_cfg.get("loss_type", "told_sft_bt") == "told_sft_bt"
+                        from .losses import resolve_loss_name, resolve_stn_mode
+
+                        stn_mode = resolve_stn_mode(_algo_cfg)
                         sft_only_mode = (
-                            _algo_cfg.get("loss_type", None) == "gail_distill"
+                            resolve_loss_name(_algo_cfg) == "gail_distill"
                             and float(_algo_cfg.get("gail_ratio_min", 0.2)) == 1.0
                             and float(_algo_cfg.get("gail_ratio_max", 0.8)) == 1.0
                             and self.async_rollout_mode
@@ -1357,9 +1361,9 @@ class RayTOLDTrainer:
                         if stn_mode:
                             gen_batch = None  # STN：完全跳过 student rollout
                             if self.global_steps == 1:
-                                loss_type = _algo_cfg.get("loss_type", None)
+                                loss_type = resolve_loss_name(_algo_cfg)
                                 print(
-                                    f"\n{'='*60}\n[STN fast path] loss_type={loss_type} → rollout disabled\n{'='*60}\n"
+                                    f"\n{'='*60}\n[STN fast path] loss={loss_type} → rollout disabled\n{'='*60}\n"
                                 )
                         elif sft_only_mode:
                             gen_batch = None  # never used

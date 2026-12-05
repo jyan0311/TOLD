@@ -1,4 +1,7 @@
-"""Entry point for TOLD Chat training (SFT + L_BT, STN).
+"""Entry point for TOLD training (chat + reasoning).
+
+Shared recipe: ``L_SFT + L_BT`` (STN) or GAD (``igd_distill``) via Hydra
+``algorithm.loss_type`` / ``loss_mode`` and ``training_mode``.
 
 Usage:
     python3 -m recipe.TOLD.main \\

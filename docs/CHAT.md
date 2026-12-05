@@ -1,10 +1,10 @@
 # Chat / dialogue distillation
 
-Canonical package: [`recipe/TOLD`](../recipe/TOLD).
+Canonical package: [`recipe/TOLD`](../recipe/TOLD). Scripts: `recipe/TOLD/scripts/`.
 
 Loss: `told_sft_bt` in `recipe/TOLD/losses.py` (`L_SFT + L_BT`). GAD uses `igd_distill` in `gad_losses.py`.
 
-> For **math / OpenR1** training and LightEval, use [`recipe/TOLD_IGD`](../recipe/TOLD_IGD) ([REASONING.md](REASONING.md)). Chat-package `train_*_openr1.sh` scripts are legacy helpers; prefer TOLD_IGD for reasoning tables.
+> For **math / OpenR1** training and LightEval, see [REASONING.md](REASONING.md) (`recipe/TOLD/reasoning/`). Same `recipe.TOLD.main` entrypoint; different scripts and β defaults.
 
 ## Data
 
@@ -49,4 +49,4 @@ Summaries report **AE-LC**, **AE-WR**, **MT-1T**, **MT-2T** (optional Arena).
 
 ## Note on Chat DPO
 
-Offline DPO for the **reasoning** suite lives in `recipe/TOLD_IGD/train/run_offline_dpo.py`. Historical chat DPO launchers lived outside this package; this release focuses on SeqKD / GAD / TOLD for dialogue.
+Offline DPO for the **reasoning** suite lives in `recipe/TOLD/reasoning/train/run_offline_dpo.py`. This release focuses on SeqKD / GAD / TOLD for dialogue.

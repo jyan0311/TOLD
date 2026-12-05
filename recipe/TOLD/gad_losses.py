@@ -344,3 +344,6 @@ def igd_distill_loss(config, model_output, data: TensorDict, dp_group=None):
         "actor/pearson_rkl_trigger_frac": Metric(value=rkl_trigger_frac, aggregation=AggregationType.MEAN),
     }
     return loss, metrics
+
+# Alias used by reasoning launchers (loss_mode=gad).
+gad_distill_loss = igd_distill_loss

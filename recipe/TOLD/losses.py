@@ -1,4 +1,16 @@
-"""TOLD Chat loss: L_total = L_SFT + L_BT with STN negative-token sampling."""
+"""TOLD loss: L_total = L_SFT + L_BT with STN negative-token sampling.
+
+Used for both chat and reasoning. Config knobs live under ``algorithm``:
+
+- ``spin_beta`` / ``dpo_beta``: BT temperature (chat tables often 5.0; reasoning often 0.1)
+- ``lambda_sft`` / ``lambda_bt``: optional weights (default 1.0)
+- ``delta_clip`` / ``pearson_clip``: clip on log-ratio advantages
+- ``spin_loss_type``: ``sigmoid`` | ``hinge``
+
+``get_loss_fn`` accepts: ``told_sft_bt``, ``told``, ``seqkd``, ``gad``, ``igd_distill``.
+"""
+
+from __future__ import annotations
 
 import torch
 import torch.nn.functional as F
@@ -13,15 +25,19 @@ def _algo_cfg(config):
 
 
 def told_sft_bt_loss(config, model_output, data: TensorDict, dp_group=None):
-    """SFT on teacher tokens + token-level Bradley-Terry contrast.
+    """SFT on teacher tokens + token-level Bradley–Terry contrast (STN).
 
     L_SFT = -E[log π_θ(y_T)]
     L_BT  = -E[log σ(β(δ_w - δ_l))],  δ = clip(log π_θ - log π_ref, ±C)
-    L_total = L_SFT + L_BT
+    L_total = λ_SFT · L_SFT + λ_BT · L_BT
     """
     algo = _algo_cfg(config)
     beta = float(algo.get("spin_beta", algo.get("dpo_beta", 5.0)))
-    delta_clip = float(algo.get("delta_clip", algo.get("igd_pearson_clip", 3.0)))
+    lambda_sft = float(algo.get("lambda_sft", 1.0))
+    lambda_bt = float(algo.get("lambda_bt", 1.0))
+    delta_clip = float(
+        algo.get("delta_clip", algo.get("pearson_clip", algo.get("igd_pearson_clip", 3.0)))
+    )
     loss_type = algo.get("spin_loss_type", "sigmoid")
 
     actor_w = no_padding_2_padding(model_output["log_probs"], data)
@@ -32,7 +48,12 @@ def told_sft_bt_loss(config, model_output, data: TensorDict, dp_group=None):
         )
     actor_l = no_padding_2_padding(model_output["log_probs_neg"], data)
 
-    pad_keys = ["response_mask", "is_real", "reference_log_probs_token", "reference_log_probs_token_neg"]
+    pad_keys = [
+        "response_mask",
+        "is_real",
+        "reference_log_probs_token",
+        "reference_log_probs_token_neg",
+    ]
     available = [k for k in pad_keys if k in data.keys()]
     batch = data.select(*available).to_padded_tensor()
     if "reference_log_probs_token" not in batch:
@@ -46,26 +67,36 @@ def told_sft_bt_loss(config, model_output, data: TensorDict, dp_group=None):
 
     delta_w = (actor_w - ref_w).clamp(min=-delta_clip, max=delta_clip)
     delta_l = (actor_l - ref_l).clamp(min=-delta_clip, max=delta_clip)
-
     n_tok = loss_mask.sum().clamp(min=1.0)
 
     def _mean(x):
+        if x.dim() == 3:
+            mask = loss_mask.unsqueeze(-1)
+            denom = n_tok * x.shape[-1]
+            return (x * mask).sum() / denom
         return (x * loss_mask).sum() / n_tok
 
     if loss_type == "sigmoid":
-        bt_per = -F.logsigmoid(beta * (delta_w - delta_l))
+        if delta_l.dim() == 3:
+            bt_per = -F.logsigmoid(beta * (delta_w.unsqueeze(-1) - delta_l))
+        else:
+            bt_per = -F.logsigmoid(beta * (delta_w - delta_l))
     elif loss_type == "hinge":
-        bt_per = F.relu(1.0 - beta * (delta_w - delta_l))
+        if delta_l.dim() == 3:
+            bt_per = F.relu(1.0 - beta * (delta_w.unsqueeze(-1) - delta_l))
+        else:
+            bt_per = F.relu(1.0 - beta * (delta_w - delta_l))
     else:
         raise ValueError(f"Unsupported loss_type: {loss_type}")
 
     l_sft = -_mean(actor_w)
     l_bt = _mean(bt_per)
-    loss = l_sft + l_bt
+    loss = lambda_sft * l_sft + lambda_bt * l_bt
 
     with torch.no_grad():
         real_rewards = beta * delta_w
-        gen_rewards = beta * delta_l
+        delta_l_mean = delta_l.mean(dim=-1) if delta_l.dim() == 3 else delta_l
+        gen_rewards = beta * delta_l_mean
         reward_acc = ((real_rewards > gen_rewards).float() * loss_mask).sum() / n_tok
         reward_marg = _mean(real_rewards - gen_rewards)
 
@@ -73,15 +104,17 @@ def told_sft_bt_loss(config, model_output, data: TensorDict, dp_group=None):
         told_sft_bt_loss._debug_printed = True
         print(f"\n{'=' * 60}")
         print("[DEBUG told_sft_bt_loss] First invocation")
-        print(f"  beta={beta}  delta_clip=±{delta_clip}  loss_type={loss_type}")
+        print(f"  beta={beta}  delta_clip=±{delta_clip}  λ_sft={lambda_sft}  λ_bt={lambda_bt}")
         print(f"  L_SFT={l_sft.item():.6f}  L_BT={l_bt.item():.6f}  loss={loss.item():.6f}")
-        print(f"  delta_w (mean)={_mean(delta_w).item():.4f}  delta_l (mean)={_mean(delta_l).item():.4f}")
         print(f"{'=' * 60}\n")
 
     metrics = {
         "actor/told_loss": Metric(value=loss, aggregation=AggregationType.MEAN),
+        "actor/total_loss": Metric(value=loss, aggregation=AggregationType.MEAN),
         "actor/sft_loss": Metric(value=l_sft, aggregation=AggregationType.MEAN),
         "actor/bt_loss": Metric(value=l_bt, aggregation=AggregationType.MEAN),
+        "actor/lambda_sft": Metric(value=lambda_sft, aggregation=AggregationType.MEAN),
+        "actor/lambda_bt": Metric(value=lambda_bt, aggregation=AggregationType.MEAN),
         "actor/policy_real_logps": Metric(value=_mean(actor_w), aggregation=AggregationType.MEAN),
         "actor/policy_gen_logps": Metric(value=_mean(actor_l), aggregation=AggregationType.MEAN),
         "actor/ref_real_logps": Metric(value=_mean(ref_w), aggregation=AggregationType.MEAN),
@@ -96,17 +129,46 @@ def told_sft_bt_loss(config, model_output, data: TensorDict, dp_group=None):
     return loss, metrics
 
 
-LOSS_REGISTRY = {
-    "told_sft_bt": told_sft_bt_loss,
-    "igd_distill": None,  # registered below after import
-}
+# Backward-compatible alias used by older reasoning scripts/docs.
+seqkd_stn_bt_loss = told_sft_bt_loss
 
 
-def get_loss_fn(loss_type: str):
-    if loss_type == "igd_distill":
+def get_loss_fn(loss_name: str = "told_sft_bt"):
+    """Resolve loss callable.
+
+    Accepts both chat-style names (``told_sft_bt``, ``igd_distill``) and
+    reasoning-style names (``told``, ``seqkd``, ``gad``).
+    """
+    name = (loss_name or "told_sft_bt").lower()
+    if name in ("gad", "igd_distill"):
         from .gad_losses import igd_distill_loss
 
         return igd_distill_loss
-    if loss_type not in LOSS_REGISTRY or LOSS_REGISTRY[loss_type] is None:
-        raise ValueError(f"Unknown loss_type '{loss_type}'. Choose from: told_sft_bt, igd_distill")
-    return LOSS_REGISTRY[loss_type]
+    if name in ("told_sft_bt", "told", "seqkd", "seqkd_stn_bt"):
+        return told_sft_bt_loss
+    raise ValueError(
+        f"Unknown loss '{loss_name}'. Choose from: told_sft_bt, told, seqkd, gad, igd_distill"
+    )
+
+
+def resolve_loss_name(algo_cfg) -> str:
+    """Pick loss name from Hydra ``algorithm`` block (chat or reasoning keys)."""
+    if algo_cfg is None:
+        return "told_sft_bt"
+    get = algo_cfg.get if hasattr(algo_cfg, "get") else lambda k, d=None: d
+    return str(get("loss_type", None) or get("loss_mode", None) or "told_sft_bt")
+
+
+def resolve_stn_mode(algo_cfg) -> bool:
+    """Whether to use the STN fast path (no student rollout).
+
+    Prefer explicit ``training_mode``; otherwise infer from the loss name.
+    """
+    if algo_cfg is None:
+        return True
+    get = algo_cfg.get if hasattr(algo_cfg, "get") else lambda k, d=None: d
+    training_mode = get("training_mode", None)
+    if training_mode is not None:
+        return str(training_mode).lower() == "stn"
+    name = resolve_loss_name(algo_cfg).lower()
+    return name in ("told_sft_bt", "told", "seqkd", "seqkd_stn_bt")
