@@ -2,17 +2,23 @@
 
 Canonical package: [`recipe/TOLD`](../recipe/TOLD).
 
-Loss: `told_sft_bt` in `recipe/TOLD/losses.py` (\(L_{\mathrm{SFT}} + L_{\mathrm{BT}}\)). GAD uses `igd_distill` in `gad_losses.py`.
+Loss: `told_sft_bt` in `recipe/TOLD/losses.py` (`L_SFT + L_BT`). GAD uses `igd_distill` in `gad_losses.py`.
 
 > For **math / OpenR1** training and LightEval, use [`recipe/TOLD_IGD`](../recipe/TOLD_IGD) ([REASONING.md](REASONING.md)). Chat-package `train_*_openr1.sh` scripts are legacy helpers; prefer TOLD_IGD for reasoning tables.
 
-## Data (UltraFeedback)
+## Data
+
+**Paper:** dialogue distillation uses **teacher-generated conversations**.
+
+**Open-source helper:** the same trainers accept UltraFeedback-style parquet (chosen responses). Prepare with:
 
 ```bash
 cd "$VERL_ROOT"
 bash recipe/TOLD/scripts/train/prep_ultrafeedback.sh 0
 # writes data/ultrafeedback_b1/*.parquet under REPO_ROOT
 ```
+
+Any parquet matching the dataset schema (prompt + teacher target) can be pointed to via `TRAIN_DATA` / `VAL_DATA`.
 
 ## Train
 

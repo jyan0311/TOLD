@@ -1,23 +1,32 @@
 cff-version: 1.2.0
-message: "If you use this software, please cite our AACL-IJCNLP paper."
-title: "TOLD: Token-level On-policy Learning for Distillation"
+message: "If you use this software, please cite the following paper."
+title: "Token-Level On-Policy Contrastive Learning for Black-box Distillation Without Full Rollouts"
 authors:
-  - family-names: Yan
-    given-names: J.
-    # TODO: complete author list to match the camera-ready PDF
+  - family-names: Yang
+    given-names: Jian
+  - family-names: Lim
+    given-names: Chern Hong
+  - family-names: Vu
+    given-names: Thuy-Trang
 type: software
 license: Apache-2.0
 repository-code: "https://github.com/jyan0311/TOLD"
 keywords:
   - knowledge-distillation
   - on-policy
+  - contrastive-learning
   - large-language-models
   - verl
 preferred-citation:
   type: conference-paper
-  title: "TOLD: Token-level On-policy Learning for Distillation"
+  title: "Token-Level On-Policy Contrastive Learning for Black-box Distillation Without Full Rollouts"
   authors:
-    - family-names: Yan
-      given-names: J.
-  collection-title: "Proceedings of AACL-IJCNLP"
-  year: 2025
+    - family-names: Yang
+      given-names: Jian
+    - family-names: Lim
+      given-names: Chern Hong
+    - family-names: Vu
+      given-names: Thuy-Trang
+  collection-title: "Proceedings of the 15th International Joint Conference on Natural Language Processing and the 5th Conference of the Asia-Pacific Chapter of the Association for Computational Linguistics (Volume 1: Long Papers)"
+  pages: 705-718
+  year: 2026
