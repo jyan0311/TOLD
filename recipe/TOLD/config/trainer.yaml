@@ -1,0 +1,45 @@
+hydra:
+  searchpath:
+    - pkg://verl.trainer.config
+
+defaults:
+  - ppo_trainer
+  - _self_
+
+actor_rollout_ref:
+  actor:
+    optim:
+      lr_warmup_steps: 15
+  rollout:
+    name: vllm
+    mode: async
+    tensor_model_parallel_size: 1
+    gpu_memory_utilization: 0.4
+    n: 1
+
+algorithm:
+  adv_estimator: null
+  # TOLD Chat: L = L_SFT + L_BT
+  loss_type: told_sft_bt
+  spin_beta: 5.0
+  spin_loss_type: sigmoid
+  delta_clip: 3.0
+  disable_ref_sync: true
+  ref_sync_freq: 0
+  dpo_beta: 5.0
+  dpo_loss_type: sigmoid
+  dpo_label_smoothing: 0.0
+  use_kl_in_reward: false
+  use_kl_loss: true
+
+reward_model:
+  enable: false
+
+data:
+  prompt_key: prompt
+  response_key: target
+  cache_dir: ~/.cache/verl/rlhf
+
+trainer:
+  log_val_generations: 0
+  ref_update_freq: 1

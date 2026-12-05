@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite our AACL-IJCNLP paper."
+title: "TOLD: Token-level On-policy Learning for Distillation"
+authors:
+  - family-names: Yan
+    given-names: J.
+    # TODO: complete author list to match the camera-ready PDF
+type: software
+license: Apache-2.0
+repository-code: "https://github.com/jyan0311/TOLD"
+keywords:
+  - knowledge-distillation
+  - on-policy
+  - large-language-models
+  - verl
+preferred-citation:
+  type: conference-paper
+  title: "TOLD: Token-level On-policy Learning for Distillation"
+  authors:
+    - family-names: Yan
+      given-names: J.
+  collection-title: "Proceedings of AACL-IJCNLP"
+  year: 2025

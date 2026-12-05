@@ -1,0 +1,61 @@
+# Installation
+
+TOLD ships as **verl recipes**. You need a working verl environment with FSDP training, Ray, and (for GAD / some evals) vLLM. Chat and reasoning TOLD both rely on **STN** (single-token negative) scoring inside the actor/ref path (`log_probs_neg` / reference negatives).
+
+## 1. Install verl
+
+```bash
+git clone https://github.com/volcengine/verl.git
+cd verl
+# follow upstream docs for CUDA / torch / flash-attn; then:
+pip install -e .
+export VERL_ROOT="$(pwd)"
+```
+
+Use a Python environment that matches your cluster (we used Python 3.12 + CUDA builds compatible with A100).
+
+## 2. Overlay this repository
+
+```bash
+git clone https://github.com/jyan0311/TOLD.git /path/to/TOLD
+cp -r /path/to/TOLD/recipe/TOLD /path/to/TOLD/recipe/TOLD_IGD "$VERL_ROOT/recipe/"
+# or: ln -s /path/to/TOLD/recipe/TOLD "$VERL_ROOT/recipe/TOLD"
+```
+
+After overlay, entrypoints are:
+
+- `python -m recipe.TOLD.main`
+- `python -m recipe.TOLD_IGD.main`
+
+## 3. Environment variables
+
+Scripts prefer env overrides over hard-coded cluster paths:
+
+| Variable | Meaning |
+|----------|---------|
+| `REPO_ROOT` | verl root that contains `recipe/` (defaults to auto-detect from script location when possible) |
+| `HF_HOME` / `CACHE_ROOT` | Hugging Face cache |
+| `CKPT_ROOT` | Checkpoint root |
+| `OPENR1_DATA` | Local OpenR1 parquet directory |
+| `CONDA_TRAIN_PATH` / `CONDA_EVAL_PATH` | Optional conda envs for train vs eval |
+| `HF_TOKEN` | For gated Llama models (put in `secrets.env`, never commit) |
+
+Copy examples:
+
+```bash
+cp recipe/TOLD/llama32/secrets.env.example recipe/TOLD/llama32/secrets.env
+# edit HF_TOKEN=...
+```
+
+## 4. Optional eval stacks
+
+- **Chat**: scripts under `recipe/TOLD/scripts/eval/` may clone FastChat / alpaca_eval / arena-hard into `third_party/evals`.
+- **Reasoning**: LightEval via your eval conda env; see `recipe/TOLD_IGD/eval/EVAL_LIGHTEVAL_N1.md`.
+
+## 5. Sanity check
+
+```bash
+cd "$VERL_ROOT"
+python -c "import recipe.TOLD, recipe.TOLD_IGD; print('ok')"
+python -m py_compile recipe/TOLD/losses.py recipe/TOLD_IGD/losses.py
+```

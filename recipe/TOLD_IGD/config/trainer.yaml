@@ -1,0 +1,52 @@
+hydra:
+  searchpath:
+    - pkg://verl.trainer.config
+
+defaults:
+  - ppo_trainer
+  - _self_
+
+actor_rollout_ref:
+  actor:
+    optim:
+      lr_warmup_steps: 15
+  rollout:
+    name: vllm
+    mode: async
+    tensor_model_parallel_size: 1
+    gpu_memory_utilization: 0.4
+    n: 1
+
+algorithm:
+  adv_estimator: null
+  training_mode: stn          # stn (TOLD) | rollout (GAD)
+  loss_mode: told             # told | seqkd | gad
+  spin_beta: 0.1
+  spin_loss_type: sigmoid
+  lambda_sft: 1.0
+  lambda_bt: 1.0
+  pearson_clip: 5.0
+  # GAD knobs (used when loss_mode=gad, training_mode=rollout)
+  igd_loss_form: alpha_div
+  igd_lambda_pearson: 0.3
+  igd_pearson_c: 0.3
+  igd_pearson_clip: 3.0
+  igd_alpha_min: 0.1
+  use_kl_in_reward: false
+  use_kl_loss: true
+  disable_ref_sync: true
+  ref_sync_freq: 0
+  stn_neg_sampling_temp: 1.0
+  stn_neg_sampling_top_p: 0.9
+  stn_neg_sampling_top_k_cap: 256
+
+reward_model:
+  enable: false
+
+data:
+  response_key: target
+  cache_dir: ~/.cache/verl/rlhf
+
+trainer:
+  log_val_generations: 0
+  ref_update_freq: 1
