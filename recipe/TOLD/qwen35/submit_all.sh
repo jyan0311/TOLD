@@ -64,21 +64,12 @@ case "${ACTION}" in
     bash recipe/TOLD/scripts/eval/eval_reasoning_paper.sh "${model}" "${tag}"
     ;;
   train-reason)
-    SUFFIX=$(qwen35_exp_suffix "${SIZE}")
-    MODEL=$(qwen35_model_path "${SIZE}")
-    export MODEL_PATH="${MODEL}"
-    export TRAIN_FILE="${OPENR1_DATA}"
-    export VAL_FILE="${OPENR1_DATA}"
-
-    export EXPERIMENT_NAME="seqkd_openr1_${SUFFIX}"
-    export WANDB_PROJECT=TOLD_REASON
-    sbatch --wrap="cd ${REPO_ROOT} && source recipe/TOLD/qwen35/common_env.sh && bash recipe/TOLD/scripts/train/train_seqkd_openr1.sh 0 ${OPENR1_DATA} ${MODEL}"
-
-    export EXPERIMENT_NAME="told_openr1_${SUFFIX}"
-    sbatch --wrap="cd ${REPO_ROOT} && source recipe/TOLD/qwen35/common_env.sh && bash recipe/TOLD/scripts/train/train_told_openr1.sh 0 ${OPENR1_DATA} ${OPENR1_DATA} ${MODEL}"
-
-    export EXPERIMENT_NAME="gad_openr1_${SUFFIX}"
-    sbatch --wrap="cd ${REPO_ROOT} && source recipe/TOLD/qwen35/common_env.sh && bash recipe/TOLD/scripts/train/train_gad_openr1.sh 0 ${OPENR1_DATA} ${OPENR1_DATA} ${MODEL}"
+    # Prefer the dedicated OpenR1 Slurm recipes under reasoning/.
+    echo "[train-reason] use recipe/TOLD/reasoning/train/submit_*.slurm" >&2
+    echo "  e.g. sbatch recipe/TOLD/reasoning/train/submit_told_qwen35_0.8b.slurm" >&2
+    echo "       sbatch recipe/TOLD/reasoning/train/submit_seqkd.slurm" >&2
+    echo "       sbatch recipe/TOLD/reasoning/train/submit_gad.slurm" >&2
+    exit 1
     ;;
   help|*)
     cat <<'EOF'
@@ -87,9 +78,9 @@ Usage:
   bash recipe/TOLD/qwen35/submit_all.sh train [0.8b|4b]
   bash recipe/TOLD/qwen35/submit_all.sh eval-base
   bash recipe/TOLD/qwen35/submit_all.sh eval-reason-base [0.8b|4b]
-  bash recipe/TOLD/qwen35/submit_all.sh train-reason [0.8b|4b]
 
-Note: DPO / SFT+DPO / IFEval / IFBench 尚未接入 TOLD，见 EXPERIMENTS.md。
+For OpenR1 reasoning training, use recipe/TOLD/reasoning/train/submit_*.slurm
+(see docs/REASONING.md). Offline DPO lives under reasoning/train/ as well.
 EOF
     ;;
 esac

@@ -16,7 +16,8 @@ main.py, trainer.py, dataset.py, losses.py, gad_losses.py, utils.py
 config/trainer.yaml
 scripts/train/      # chat: SeqKD / TOLD / GAD (+ UltraFeedback prep)
 scripts/eval/       # AE / MT / Arena
-llama32/ qwen35/ slurm/
+llama32/ qwen35/    # optional env helpers + thin submit wrappers
+slurm/
 reasoning/
   train/ eval/ data/ docs/   # OpenR1 + LightEval + offline DPO
 ```

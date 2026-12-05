@@ -64,7 +64,8 @@ TOLD/
         ├── config/trainer.yaml
         ├── scripts/train/    # chat: SeqKD / TOLD / GAD (+ UltraFeedback prep)
         ├── scripts/eval/     # AE / MT / Arena
-        ├── llama32/ qwen35/ slurm/
+        ├── llama32/ qwen35/  # optional env / thin submit helpers
+        ├── slurm/
         └── reasoning/
             ├── train/        # OpenR1: SeqKD / TOLD / GAD / offline DPO + Slurm
             ├── eval/         # LightEval n=1

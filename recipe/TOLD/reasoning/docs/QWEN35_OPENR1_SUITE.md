@@ -314,7 +314,7 @@ GAD 与 TOLD 互不依赖，可与 DPO 流水线并行提交（注意 GPU 配额
 2. **Qwen3.5 chat template**：`run_seqkd.sh` 默认 `AUTO_PATCH_CHAT_TEMPLATE=1`，无 template 的 base 模型会自动 patch。
 3. **DPO 显存**：离线 DPO 默认 1 GPU；4B 若 OOM，设 `GRAD_ACCUM=32` 或启用 `--gradient_checkpointing`。
 4. **评测环境**：`submit_hpd_lighteval_single.slurm` 使用 `verl_eval` conda 环境跑 LightEval；训练用 `verl_high`。
-5. **旧 SPIN_VERL**：本套件完全独立，不 import `recipe/SPIN_VERL`。
+5. 本套件只依赖 `recipe/TOLD`（与 chat 共享 losses / trainer）。
 
 ---
 

@@ -1,13 +1,10 @@
 #!/usr/bin/env bash
-# Resubmit GAD (Black-Box On-Policy Distillation) for Llama-3.2-1B and 3B.
-#
-# Requires main_spin.py fix: SPINDataset must load tokenizer from
-# actor_rollout_ref.model.tokenizer_path (Instruct) when training base weights.
+# Submit GAD chat training for Llama-3.2-1B / 3B via recipe/TOLD/slurm/submit_gad_chat.slurm.
 #
 # Usage:
-#   bash recipe/TOLD/llama32/submit_gad_llama32.sh       # submit 1B + 3B
-#   bash recipe/TOLD/llama32/submit_gad_llama32.sh 1b    # 1B only
-#   bash recipe/TOLD/llama32/submit_gad_llama32.sh 3b    # 3B only
+#   bash recipe/TOLD/llama32/submit_gad.sh       # submit 1B + 3B
+#   bash recipe/TOLD/llama32/submit_gad.sh 1b    # 1B only
+#   bash recipe/TOLD/llama32/submit_gad.sh 3b    # 3B only
 set -euo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"

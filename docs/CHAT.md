@@ -33,9 +33,7 @@ bash recipe/TOLD/scripts/train/train_told_chat.sh 0 Qwen/Qwen2.5-1.5B-Instruct
 bash recipe/TOLD/scripts/train/train_gad_chat.sh 0 Qwen/Qwen2.5-1.5B-Instruct
 ```
 
-Slurm wrappers: `recipe/TOLD/slurm/`. Llama-3.2 helpers: `recipe/TOLD/llama32/`. Qwen3.5 helpers: `recipe/TOLD/qwen35/`.
-
-> Some `llama32/` / `scripts/lib/` helpers still hard-code **paper-run checkpoint names** from our cluster experiments. For a clean start, use `scripts/train/train_*.sh` above and point `TRAIN_DATA` / `MODEL_PATH` at your own paths.
+Slurm wrappers: `recipe/TOLD/slurm/`. Optional model-family helpers (env / secrets only): `recipe/TOLD/llama32/`, `recipe/TOLD/qwen35/`.
 
 Typical chat TOLD knobs (see scripts): `BETA=5.0`, `DELTA_CLIP=3.0`, `DISABLE_REF_SYNC=true`.
 
