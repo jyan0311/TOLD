@@ -7,10 +7,10 @@ set -eo pipefail
 # Goal: mirror `run_eval_hpd.sh` evaluation content using HuggingFace LightEval.
 #
 # Usage:
-#   bash recipe/SPIN_VERL/submit_eval_hpd_lighteval.slurm <MODE> <MODEL_OR_CKPT>
+#   bash recipe/TOLD/reasoning/eval/submit_hpd_lighteval.slurm <MODE> <MODEL_OR_CKPT>
 #
 # Examples:
-#   bash recipe/SPIN_VERL/submit_eval_hpd_lighteval.slurm hpd_align /path/to/model
+#   bash recipe/TOLD/reasoning/eval/submit_hpd_lighteval.slurm hpd_align /path/to/model
 #
 # Notes:
 # - This script keeps your HPD benchmark roster and per-benchmark avg@k knobs.
@@ -26,7 +26,7 @@ EVAL_SOURCE=${EVAL_SOURCE:-unknown}
 
 if [[ -z "${MODEL_OR_CKPT}" ]]; then
   echo "ERROR: MODEL_OR_CKPT is required." >&2
-  echo "Usage: bash recipe/SPIN_VERL/submit_eval_hpd_lighteval.slurm <MODE> <MODEL_OR_CKPT>" >&2
+  echo "Usage: bash recipe/TOLD/reasoning/eval/submit_hpd_lighteval.slurm <MODE> <MODEL_OR_CKPT>" >&2
   exit 1
 fi
 

@@ -12,14 +12,20 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd -- "${SCRIPT_DIR}/../../.." && pwd)"
 cd "${REPO_ROOT}"
 source "${SCRIPT_DIR}/common_env.sh"
-# Prefer SPIN_VERL common_env helpers for resolve_tokenizer_path if needed
+# Legacy helper from paper reproduction runs. Prefer:
+#   bash recipe/TOLD/scripts/train/train_seqkd.sh ...
+# Optional: local SPIN_VERL helpers if present in your verl tree.
 if [[ -f "${REPO_ROOT}/recipe/SPIN_VERL/llama32/common_env.sh" ]]; then
   # shellcheck source=/dev/null
   source "${REPO_ROOT}/recipe/SPIN_VERL/llama32/common_env.sh"
 fi
 
 MODE=${1:-all}
-SLURM=recipe/SPIN_VERL/submit_b1_chat_sft_restart_base_1p5b.slurm
+SLURM=${SLURM:-recipe/TOLD/slurm/submit_seqkd.slurm}
+if [[ ! -f "${REPO_ROOT}/${SLURM}" ]]; then
+  echo "ERROR: missing ${SLURM}. Set SLURM=/path/to/your.slurm or use scripts/train/train_seqkd.sh" >&2
+  exit 1
+fi
 
 submit_one() {
   local size="$1"

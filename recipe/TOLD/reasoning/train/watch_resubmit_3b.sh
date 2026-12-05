@@ -97,7 +97,7 @@ resubmit_job() {
   NEW_JOB_ID=$(IGD_SAVE_FREQ="${IGD_SAVE_FREQ}" IGD_MAX_CKPT="${IGD_MAX_CKPT}" "${cmd[@]}" "${SUBMIT_SCRIPT}" | awk '{print $NF}')
   log "New job submitted: ${NEW_JOB_ID}"
   log "Monitor: tail -f logs_our/sft_then_igd_${NEW_JOB_ID}.out"
-  log "Resume should log: [SPIN_VERL] Resuming from .../global_step_${TARGET_STEP}"
+  log "Resume should log: Resuming from .../global_step_${TARGET_STEP}"
 }
 
 show_status() {

@@ -1,6 +1,6 @@
 # TOLD
 
-Official code for **Token-Level On-Policy Contrastive Learning for Black-box Distillation Without Full Rollouts** (IJCNLP–AACL 2025 / Volume 1: Long Papers).
+Official code for **Token-Level On-Policy Contrastive Learning for Black-box Distillation Without Full Rollouts** (AACL-IJCNLP 2026 / Volume 1: Long Papers).
 
 **TOLD** distills a strong (possibly black-box) teacher into a student with:
 
@@ -89,11 +89,12 @@ Details: [docs/INSTALL.md](docs/INSTALL.md), [docs/CHAT.md](docs/CHAT.md), [docs
 
 ```bibtex
 @inproceedings{yang2026token,
-  title     = {Token-Level On-Policy Contrastive Learning for Black-box Distillation Without Full Rollouts},
-  author    = {Yang, Jian and others},
-  booktitle = {Proceedings of the 2025 Conference on Empirical Methods in Natural Language Processing / IJCNLP–AACL 2025},
-  year      = {2025}
+  title={Token-Level On-Policy Contrastive Learning for Black-box Distillation Without Full Rollouts},
+  author={Yang, Jian and Lim, Chern Hong and Vu, Thuy-Trang},
+  booktitle={Proceedings of the 15th International Joint Conference on Natural Language Processing and the 5th Conference of the Asia-Pacific Chapter of the Association for Computational Linguistics (Volume 1: Long Papers)},
+  pages={705--718},
+  year={2026}
 }
 ```
 
-See [CITATION.cff](CITATION.cff) for the machine-readable form.
+Paper: [ACL Anthology](https://aclanthology.org/2026.aacl-long.34/) · see also [CITATION.cff](CITATION.cff).

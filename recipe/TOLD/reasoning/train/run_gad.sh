@@ -12,8 +12,8 @@ cd "${REPO_ROOT}"
 # -----------------------------------------------------------------------------
 # GAD-style Black-Box On-Policy Distillation on OpenR1 (reasoning)
 #
-# This script reuses SPIN_VERL's IGD implementation (`algorithm.loss_type=igd_distill`)
-# to realize discriminator-free on-policy distillation in the spirit of GAD.
+# Uses recipe.TOLD GAD/IGD loss (`algorithm.loss_mode=gad` / `loss_type=igd_distill`)
+# for discriminator-free on-policy distillation in the spirit of GAD.
 #
 # Pipeline:
 #   Stage 0: normalize OpenR1 parquet(s) to prompt/target string columns

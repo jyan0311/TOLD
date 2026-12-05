@@ -28,7 +28,11 @@ After overlay, the entrypoint is:
 
 Optional: copy `recipe/TOLD_IGD` only if you need the deprecation shim for old import paths.
 
-## 3. Environment variables
+## 3. Slurm headers
+
+Example `.slurm` files may still contain **cluster-specific** `#SBATCH` lines (partition / account / nodelist). Override or edit them for your site before `sbatch`.
+
+## 4. Environment variables
 
 Scripts prefer env overrides over hard-coded cluster paths:
 
@@ -48,12 +52,12 @@ cp recipe/TOLD/llama32/secrets.env.example recipe/TOLD/llama32/secrets.env
 # edit HF_TOKEN=...
 ```
 
-## 4. Optional eval stacks
+## 5. Optional eval stacks
 
 - **Chat**: scripts under `recipe/TOLD/scripts/eval/` may clone FastChat / alpaca_eval / arena-hard into `third_party/evals`.
 - **Reasoning**: LightEval via your eval conda env; see `recipe/TOLD/reasoning/eval/EVAL_LIGHTEVAL_N1.md`.
 
-## 5. Sanity check
+## 6. Sanity check
 
 ```bash
 cd "$VERL_ROOT"

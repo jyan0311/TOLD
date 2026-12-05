@@ -7,7 +7,7 @@ export LD_LIBRARY_PATH=$CONDA_PREFIX/lib:$CONDA_PREFIX/lib64:${LD_LIBRARY_PATH:-
 # -----------------------------------------------------------------------------
 # GAD-style Black-Box On-Policy Distillation on OpenR1 (reasoning)
 #
-# This script reuses SPIN_VERL's IGD implementation (`algorithm.loss_type=igd_distill`)
+# Uses recipe.TOLD GAD/IGD loss (`algorithm.loss_type=igd_distill`)
 # to realize discriminator-free on-policy distillation in the spirit of GAD.
 #
 # Pipeline:

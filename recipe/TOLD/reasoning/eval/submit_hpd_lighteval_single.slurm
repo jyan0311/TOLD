@@ -24,7 +24,7 @@ MODE=${MODE:-${2:-hpd_align}}
 EVAL_SOURCE=${EVAL_SOURCE:-single_model_slurm}
 SAVE_DETAILS=${SAVE_DETAILS:-0}
 DRY_RUN=${DRY_RUN:-0}
-OUT_DIR=${OUT_DIR:-${REPO_ROOT}/outputs_jyan/hpd_eval_lighteval}
+OUT_DIR=${OUT_DIR:-${REPO_ROOT}/outputs/hpd_eval_lighteval}
 
 # Force user-writable HF caches to avoid permission issues on shared cache dirs.
 HF_HOME=${HF_HOME:-${HF_HOME:-$REPO_ROOT/.cache/huggingface}}
@@ -33,7 +33,7 @@ HF_HUB_CACHE=${HF_HUB_CACHE:-${HF_HOME}/hub}
 
 if [[ -z "${MODEL_PATH}" ]]; then
   echo "ERROR: MODEL_PATH is required." >&2
-  echo "Usage: sbatch recipe/SPIN_VERL/submit_eval_hpd_lighteval_single.slurm <MODEL_PATH> [MODE]" >&2
+  echo "Usage: sbatch recipe/TOLD/reasoning/eval/submit_hpd_lighteval_single.slurm <MODEL_PATH> [MODE]" >&2
   exit 1
 fi
 
